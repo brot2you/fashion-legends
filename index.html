@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fashion Legends — Interview Chatbots · by BROT2YOU</title>
+<meta name="claude:search" content="An English-class chatbot app where students interview three British fashion designers and take notes. Students build their own questions with a grammar toolbox and coach, then write findings in the third person. Editorial fashion magazine look with illustrated covers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +73,8 @@ header p b{font-weight:600;color:var(--accent)}
 .msg.bot{align-self:flex-start;background:#fff;font-family:var(--serif);font-size:16.5px;box-shadow:4px 4px 0 var(--soft)}
 .msg.bot b{color:var(--hl,var(--accent));font-weight:600}
 .msg.bot ul{margin:6px 0 0 18px}
+.msg.bot .cx{display:block;margin-top:9px;padding-top:9px;border-top:1px dashed #d8cfc2}
+.ct{font-style:italic;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
 .msg.me{align-self:flex-end;background:var(--ink);color:var(--paper);font-weight:500;letter-spacing:.2px}
 .msg.me::before{content:"Q.";font-family:var(--serif);font-style:italic;color:var(--gold);margin-right:6px}
 .msg .speak{border:none;background:none;cursor:pointer;font-size:13px;margin-left:4px;vertical-align:middle;opacity:.5}
@@ -350,15 +353,19 @@ const INTENTS = [
  {id:"favourite",kw:["favourite","favorite","colour*","color*","prefer*"]},
  {id:"advice",  kw:["advice","advise","tip*","help me","create","design my","make my own","my own","recommend*","should i","can i","how to","how can","what must","idea for me","ideas for me","suggest*","i need","design*","what do i"]},
  {id:"today",   kw:["today","nowadays","modern","fast fashion","social media","instagram","tiktok","internet","phone*","planet","environment*","ecolog*","climate","pollution","shein","technology"]},
- {id:"others",  kw:["mary","quant","westwood","vivienne","mcqueen","alexander","other designer*","colleague*","rival*","compare","comparison"]},
+ {id:"others",  kw:["difference*","different from","compared","in common","similar","mary","quant","westwood","vivienne","mcqueen","alexander","other designer*","colleague*","rival*","compare","comparison"]},
 ];
 
 const FR = ["je","tu","vous","est","quel","quelle","pourquoi","comment","bonjour","salut","ou","quand","ton","ta","tes","vos","votre","mode","vetement","vetements","merci","c'est","es","suis","avez","as","qui"];
 const EN_HINT = ["you","your","what","where","when","why","how","the","is","are","do","did","were","was","who","born","fashion","clothes","style"];
 
 function norm(s){
-  return " " + s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
-    .replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim() + " ";
+  let t = s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’‘`´]/g,"'");
+  t = t.replace(/\bcan't\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not")
+       .replace(/\b(what|where|when|who|how|why|which|that|it|there|he|she)'s\b/g,"$1 is")
+       .replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will").replace(/'m\b/g," am").replace(/'d\b/g," would")
+       .replace(/'s\b/g,"");
+  return " " + t.replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim() + " ";
 }
 function hit(t, kw){
   if (kw.endsWith("*")) return t.includes(" " + kw.slice(0,-1));
@@ -398,14 +405,66 @@ function detect(raw, designerKey){
       .filter(k=>!self.includes(k));
     if (!otherNames.some(k=>hit(t,k))) delete scores.others;
   }
+  const fashionWord = ["fashion","clothes","trendy","fashionable","outfit*"].some(k=>hit(t,k));
+  if (hit(t,"why") && fashionWord && !hit(t,"you") && !hit(t,"trends")) scores.purposes=(scores.purposes||0)+4;
+  if (/ what (is|are) .* for $/.test(t) && !hit(t,"famous") && !hit(t,"known")) scores.purposes=(scores.purposes||0)+5;
+  if (hit(t,"point of") || hit(t,"important for") || hit(t,"useful")) scores.purposes=(scores.purposes||0)+3;
+  if (hit(t,"fashion") && ["love","like","art","mean","means","feel"].some(k=>hit(t,k)) && hit(t,"you")) scores.opinion=(scores.opinion||0)+4;
+  if (hit(t,"is fashion")) scores.opinion=(scores.opinion||0)+2;
+  if (hit(t,"i") && ["should","can","how","my own","tip*","advice"].some(k=>hit(t,k))) scores.advice=(scores.advice||0)+5;
+  if (hit(t,"before") || hit(t,"first job") || hit(t,"open*")) scores.career=(scores.career||0)+3;
   if (scores.others) scores.others += 5;
-  if (["love","married","marry","children","kids","husband","wife","partner"].some(k=>hit(t,k))) scores.personal=(scores.personal||0)+3;
+  if (["love","married","marry","children","kids","husband","wife","partner"].some(k=>hit(t,k)) && !hit(t,"fashion") && !hit(t,"clothes")) scores.personal=(scores.personal||0)+3;
   if (["fast fashion","today","nowadays","planet","climate","environment*","social media","tiktok","instagram"].some(k=>hit(t,k))) scores.today=(scores.today||0)+6;
   let best = null, bs = 0;
   for (const [k,v] of Object.entries(scores)) if (v > bs){ best = k; bs = v; }
   return best || "fallback";
 }
 
+/* =========================================================
+   CONTRAST — each designer compares himself/herself to the others
+   <i class="ct"> marks the contrast connector
+   ========================================================= */
+const ct = w => `<i class="ct">${w}</i>`;
+const CONTRAST = {
+ quant:{
+  bio:`${ct("Unlike")} Vivienne Westwood, who trained as a teacher, I studied <b>art</b> — ${ct("even though")} my parents wanted me to become a teacher! ${ct("While")} Alexander McQueen died very young, at 40, I lived until 93.`,
+  purposes:`For me, clothes were about <b>fun</b> and <b>freedom</b>, ${ct("whereas")} for Vivienne Westwood they were a way to <b>protest</b>. ${ct("Contrary to")} Alexander McQueen, who saw clothes as <b>armour</b>, I saw them as a way to <b>move and dance</b>.`,
+  style:`My style is <b>light</b> and <b>playful</b>, ${ct("whereas")} McQueen's was <b>dark</b> and <b>dramatic</b>. ${ct("Unlike")} Vivienne Westwood, I didn't look at the past: I wanted everything to be <b>new</b> and <b>modern</b>.`,
+  advice:`${ct("While")} Alexander McQueen would tell you to learn technique first, I'd tell you to <b>have fun</b> first! ${ct("However")}, like Vivienne Westwood, I think a little <b>shock</b> is good.`,
+  others:`${ct("While")} Vivienne and Alexander loved <b>history</b>, I only looked at the <b>future</b>!`
+ },
+ westwood:{
+  bio:`${ct("Unlike")} Mary Quant, who went to art school, I trained as a <b>primary school teacher</b>. ${ct("And while")} Alexander McQueen learnt tailoring on Savile Row, I learnt fashion <b>by myself</b>, in my shop.`,
+  purposes:`For me, clothes are a way to <b>protest</b>, ${ct("whereas")} Mary Quant wanted clothes to be <b>fun</b> and <b>free</b>. ${ct("Contrary to")} fast fashion, my clothes are made to <b>last</b>.`,
+  style:`My style is <b>punk</b> and <b>historical</b>, ${ct("while")} Mary Quant's was <b>simple</b> and <b>modern</b>. ${ct("Unlike")} McQueen, who loved dark fairy tales, I loved <b>pirates</b>, <b>kings</b> and <b>slogans</b>.`,
+  advice:`Mary Quant would tell you to have fun, ${ct("whereas")} I tell you to have <b>something to say</b>. ${ct("On the other hand")}, McQueen and I agree on one thing: <b>culture</b> and <b>history</b> give you ideas.`,
+  others:`Mary Quant's clothes were <b>happy</b>, ${ct("whereas")} mine were <b>angry</b>!`
+ },
+ mcqueen:{
+  bio:`${ct("Unlike")} Mary Quant and Vivienne Westwood, who opened shops on the King's Road, I started as an <b>apprentice tailor</b> on Savile Row at 16. ${ct("While")} they both lived long lives, I died at only <b>40</b>.`,
+  purposes:`For me, clothes are <b>armour</b>, ${ct("whereas")} for Mary Quant they were about <b>fun</b>. Vivienne Westwood used clothes to <b>protest</b>, ${ct("while")} I used them to create <b>emotion</b>.`,
+  style:`My style is <b>dark</b> and <b>theatrical</b>, ${ct("whereas")} Mary Quant's was <b>light</b> and <b>playful</b>. ${ct("Contrary to")} Vivienne's punk, which came from the <b>street</b>, my clothes were built with perfect <b>tailoring</b>.`,
+  advice:`Mary Quant would tell you to have fun, ${ct("while")} I'd tell you to <b>work hard</b>. ${ct("However")}, we all agree: <b>be different</b>!`,
+  others:`${ct("Compared to")} Mary Quant's short dresses, my gowns were <b>long</b> and <b>dramatic</b>.`
+ }
+};
+const CONTRAST_FOR = {bio:"bio",career:"bio",childhood:"bio",purposes:"purposes",style:"style",famous:"style",advice:"advice",others:"others"};
+
+const STOP = new Set("what where when which why how who whom whose does did do are is was were the a an of to in on for and or but you your yours i me my we our they them their he she his her it its this that these those with from about can could would should will have has had be been being tell please like really very much many some any there here just also more most so then than too not no yes".split(" "));
+function retrieve(designerKey, raw){
+  const q = norm(raw).trim().split(" ").filter(w=>w.length>2 && !STOP.has(w));
+  if (!q.length) return null;
+  let best=null, bs=0;
+  for (const [intent,list] of Object.entries(DESIGNERS[designerKey].a)){
+    if (intent==="fallback") continue;
+    const txt = " " + list.map(s=>norm(s.replace(/<[^>]+>/g," "))).join(" ") + " ";
+    let s = 0;
+    for (const w of q){ if (txt.includes(" "+w+" ")) s += 2; else if (w.length>4 && txt.includes(" "+w.slice(0,-1))) s += 1; }
+    if (s > bs){ bs = s; best = intent; }
+  }
+  return bs >= 2 ? best : null;
+}
 const used = {};
 function answer(designerKey, intent){
   const d = DESIGNERS[designerKey];
@@ -417,6 +476,8 @@ function answer(designerKey, intent){
   let out = list[i % list.length];
   if (i >= list.length && !["fallback","thanks","bye","french","howareyou"].includes(intent))
     out = "As I told you… " + out;
+  const cx = CONTRAST[designerKey] && CONTRAST[designerKey][CONTRAST_FOR[intent]];
+  if (cx && (i === 0 || intent==="others" || i % list.length === 0)) out += `<span class="cx">${cx}</span>`;
   return out;
 }
 
@@ -468,12 +529,13 @@ const TOPICS = [
   patterns:[[["aux","Can / Could"],["s","you"],["v","verb"],["x","me …"],["?","?"]],
             [["qw","Question word"],["aux","should"],["s","I"],["v","verb"],["x","…"],["?","?"]]],
   tip:"<b>advice</b> is uncountable: no <b>an</b>, no <b>-s</b> → <i>some advice</i>, <i>a piece of advice</i>. Be polite: <b>please</b>, <b>could</b>."},
- {id:"others", label:"Bonus",
-  goal:"Bonus: ask about today's fashion or the other designers.",
-  qw:["What","How","Why"], aux:["do","is"],
-  words:["fast fashion","the planet","social media","the other designers","different from","to compare"],
-  patterns:[[["qw","Question word"],["aux","do"],["s","you"],["v","verb"],["x","about …"],["?","?"]]],
-  tip:"Polite and curious: <i>I'd like to know…</i> / <i>Could you tell me…?</i>"},
+ {id:"others", label:"Compare",
+  goal:"Find out: how the three designers are different (row 5 of your sheet).",
+  qw:["What","How","Who"], aux:["is","are","do","would"],
+  words:["the difference between","different from","similar to","in common","to compare","the other designers","fast fashion"],
+  patterns:[[["qw","What"],["aux","is"],["s","the difference"],["x","between … and …"],["?","?"]],
+            [["qw","How"],["aux","is"],["s","your style"],["x","different from …"],["?","?"]]],
+  tip:"Listen to the <b>contrast words</b> in their answers: <i class='ct'>whereas</i>, <i class='ct'>while</i>, <i class='ct'>unlike</i>, <i class='ct'>contrary to</i>, <i class='ct'>however</i>, <i class='ct'>on the other hand</i>. Re-use them in your notes!"},
 ];
 const BIO_PARTS = {age:"age",birthplace:"birth",career:"job",personal:"private"};
 const TOPIC_OF = {bio:"bio",age:"bio",birthplace:"bio",name:"bio",childhood:"bio",career:"bio",personal:"bio",death:"bio",
@@ -491,9 +553,9 @@ const STARTERS = [
  ["He/She was born in …","He/She grew up in …","When he/she was young, …","He/She started his/her career as …","In …, he/she …","He/She died in …","at the age of …"],
  ["According to him/her, fashion is …","He/She thinks that …","For him/her, …","He/She believes …","He/She doesn't like …"],
  ["Fashion is always …","A trend is something that …","Trends come from …","He/She explains that …","but …"],
- ["People wear trendy clothes to …","Clothes help us …","so that …","because …","Clothes can also …"],
- ["Quant's style is …","whereas","Unlike Quant, …","Westwood's clothes are …","McQueen is famous for …","All three designers …"],
- ["He/She advises us to …","He/She says we should …","We shouldn't …","First, … Then, … Finally, …"],
+ ["People wear trendy clothes to …","For …, clothes are …, whereas for …","while","Clothes help us …","so that …","because …","Clothes can also …"],
+ ["Quant's style is …","whereas","while","Unlike Quant, …","Contrary to …,","On the other hand,","However,","Both … and …","Westwood's clothes are …","McQueen is famous for …","All three designers …"],
+ ["He/She advises us to …","whereas","while","Unlike …,","He/She says we should …","We shouldn't …","First, … Then, … Finally, …"],
 ];
 
 /* =========================================================
@@ -524,6 +586,7 @@ function checkQuestion(raw){
   if (m && (IRR_PAST.includes(m[2]) || /ed$/.test(m[2])) && !["need","feed","bleed","speed","seed"].includes(m[2]))
     return {ok:false, tip:"After <code>did</code>, the verb goes back to its <b>base form</b> (no -ed, no irregular past)."};
   for (let i=0;i<w.length-1;i++){
+    if (i>0 && !["so","and","please","then","ok"].includes(w[i-1])) continue;
     if (["where","when","what","why","how","which"].includes(w[i]) && SUBJ.includes(w[i+1]) && !(w[i]==="what"&&w[i+1]==="i") )
       return {ok:false, tip:"Missing <b>auxiliary</b>! Put <code>do / does / did / are / were…</code> between the question word and the subject."};
   }
@@ -532,10 +595,10 @@ function checkQuestion(raw){
   if (has("an advice") || has("advices") || has("informations"))
     return {ok:false, tip:"<b>advice</b> and <b>information</b> are uncountable: no <i>an</i>, no <i>-s</i>. Try <code>some …</code> or <code>a piece of …</code>."};
   if (/ think (on|to) /.test(t)) return {ok:false, tip:"Check the preposition after <b>think</b>: think <code>about</code> / <code>of</code>."};
-  const imperative = ["tell","describe","give","explain","talk","please","i'd","i","id"].includes(w[0]);
+  const imperative = ["tell","describe","give","explain","talk","please","i","could","can","in","about","so","and","now"].includes(w[0]);
   const isQ = ["where","when","what","why","how","who","which","whose"].includes(w[0]) || AUXW.includes(w[0]);
   if (isQ && !r.endsWith("?")) return {ok:false, tip:"Almost! Don't forget the <b>question mark</b> <code>?</code>"};
-  if (!isQ && !imperative && w[0]!=="and" && w[0]!=="so") return {ok:false, tip:"Is it a question? Start with a <b>question word</b> or an <b>auxiliary</b>, and finish with <code>?</code>"};
+  if (!isQ && !imperative && !r.endsWith("?") && w[0]!=="and" && w[0]!=="so") return {ok:false, tip:"Is it a question? Start with a <b>question word</b> or an <b>auxiliary</b>, and finish with <code>?</code>"};
   if (/^[a-z]/.test(r)) return {ok:true, minor:"Tip: start your sentence with a <b>capital letter</b>."};
   if (/ i /.test(t) && / i /.test(" "+r+" ")) return {ok:true, minor:"Tip: <b>I</b> always takes a capital letter."};
   return {ok:true};
@@ -688,7 +751,8 @@ function ask(text){
   const k = current;
   const typing = document.createElement("div"); typing.className="typing"; typing.innerHTML="<i></i><i></i><i></i>";
   $("#msgs").appendChild(typing); $("#msgs").scrollTop = $("#msgs").scrollHeight;
-  const intent = detect(text, k);
+  let intent = detect(text, k);
+  if (intent === "fallback") intent = retrieve(k, text) || "fallback";
   const reply = answer(k, intent);
   setTimeout(()=>{
     typing.remove();
