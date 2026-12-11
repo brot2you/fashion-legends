@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fashion Legends — Interview Chatbots · by BROT2YOU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== FASHION LEGENDS — editorial theme ===== */
+:root{
+  --ink:#141414; --paper:#f7f2ea; --card:#fffdf9; --line:#141414; --muted:#8a8178;
+  --accent:#141414; --accent2:#c9a96e; --soft:#efe7da; --gold:#b8955a;
+  --serif:'Bodoni Moda','Playfair Display',Didot,'Times New Roman',serif;
+  --sans:'Jost','Helvetica Neue',Arial,sans-serif;
+}
+body[data-theme="quant"]{--hl:#e4572e;--accent:#111111;--accent2:#f2b705;--soft:#f3f0e8;--paper:#f8f6f1}
+body[data-theme="westwood"]{--accent:#b3122e;--accent2:#1f3d2b;--soft:#f6e3e3;--paper:#f7f1ea}
+body[data-theme="mcqueen"]{--accent:#3a1a4d;--accent2:#b8955a;--soft:#ece4f1;--paper:#f3efe9}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);transition:background .5s}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/background.jpg) center/cover no-repeat;opacity:.45;pointer-events:none}
+.app{max-width:920px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+h1,h2,h3,.fred{font-family:var(--serif)}
+/* masthead */
+header{text-align:center;padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px;position:relative}
+header .kicker{display:flex;justify-content:space-between;font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:500;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+header h1{font-size:clamp(46px,13vw,104px);font-weight:400;letter-spacing:-1px;line-height:.9;text-transform:uppercase}
+header h1 em{font-style:italic;font-weight:400;text-transform:none;font-size:.42em;display:block;letter-spacing:0;color:var(--accent);margin-bottom:2px}
+header p{font-size:10.5px;letter-spacing:4px;text-transform:uppercase;margin-top:10px;font-weight:500}
+header p b{font-weight:600;color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:0;box-shadow:0 18px 40px -28px rgba(0,0,0,.45)}
+/* designer covers */
+.picker{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:2px 0 16px}
+.dz{cursor:pointer;text-align:center;position:relative;padding:0 0 12px;transition:transform .25s, box-shadow .25s;overflow:hidden;background:var(--card)}
+.dz:hover{transform:translateY(-3px)}
+.dz .pic{width:100%;height:auto;aspect-ratio:3/4;border-radius:0;border:none;border-bottom:1px solid var(--line);margin:0 0 10px;box-shadow:none;display:grid;place-items:center;font-family:var(--serif);font-size:42px;font-style:italic;color:#fff}
+.dz[data-k="quant"] .pic{background-color:#111;background-image:radial-gradient(circle,#fff 0 9px,transparent 10px),radial-gradient(circle,#fff 0 9px,transparent 10px);background-size:44px 44px;background-position:0 0,22px 22px}
+.dz[data-k="quant"] .pic span{background:#111;padding:0 10px}
+.dz[data-k="westwood"] .pic{background-color:#b3122e;background-image:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 12px,transparent 12px 24px,rgba(255,210,63,.35) 24px 26px,transparent 26px 48px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 12px,transparent 12px 24px,rgba(255,210,63,.35) 24px 26px,transparent 26px 48px)}
+.dz[data-k="mcqueen"] .pic{background:#22102e;background-image:radial-gradient(circle at 50% 30%,#4b2463,#16081f 75%)}
+.dz .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;transition:transform .6s}
+.dz:hover .pic img{transform:scale(1.04)}
+.dz:not(.on) .pic img{filter:saturate(.75)}
+.dz b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(14px,3.6vw,20px);line-height:1.05;padding:0 6px}
+.dz small{display:block;font-size:9.5px;letter-spacing:2px;text-transform:uppercase;margin-top:5px;color:var(--muted);padding:0 4px}
+.dz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c);transform:scaleX(0);transition:transform .3s}
+.dz.on{outline:2px solid var(--line);outline-offset:3px}
+.dz.on::after{transform:scaleX(1)}
+.dz .done{position:absolute;top:8px;left:8px;z-index:2;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;padding:3px 7px;display:none}
+.dz.visited .done{display:block}
+/* tabs */
+.tabs{display:flex;gap:0;margin-bottom:12px;border:1px solid var(--line)}
+.tab{flex:1;font-family:var(--sans);font-weight:500;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:12px;border:none;background:var(--card);cursor:pointer;color:var(--ink)}
+.tab+.tab{border-left:1px solid var(--line)}
+.tab.on{background:var(--ink);color:var(--paper)}
+.view{display:none;flex:1;flex-direction:column;min-height:0}
+.view.on{display:flex}
+/* chat */
+.chatbox{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:420px}
+.chathead{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--accent);color:#fff;transition:background .5s}
+.chathead b{font-family:var(--serif);font-weight:400;font-size:22px;display:block;line-height:1}
+.chathead b::before{content:"In conversation with";display:block;font-family:var(--sans);font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:.75;margin-bottom:4px}
+.chathead small{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.85;display:block;margin-top:4px}
+.chathead .online{margin-left:auto;font-size:9px;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(255,255,255,.6);padding:4px 8px}
+.disclaimer{font-size:10.5px;padding:7px 14px;background:var(--soft);border-bottom:1px solid var(--line);font-style:italic;color:#4a443e}
+.msgs{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:14px;background:var(--card);max-height:52vh;min-height:260px}
+.msg{max-width:86%;padding:12px 15px;border:1px solid var(--line);border-radius:0;font-size:15px;line-height:1.55;animation:pop .25s ease-out;position:relative}
+.msg.bot{align-self:flex-start;background:#fff;font-family:var(--serif);font-size:16.5px;box-shadow:4px 4px 0 var(--soft)}
+.msg.bot b{color:var(--hl,var(--accent));font-weight:600}
+.msg.bot ul{margin:6px 0 0 18px}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--paper);font-weight:500;letter-spacing:.2px}
+.msg.me::before{content:"Q.";font-family:var(--serif);font-style:italic;color:var(--gold);margin-right:6px}
+.msg .speak{border:none;background:none;cursor:pointer;font-size:13px;margin-left:4px;vertical-align:middle;opacity:.5}
+.msg .speak:hover{opacity:1}
+.typing{align-self:flex-start;background:#fff;border:1px solid var(--line);padding:10px 14px;display:flex;gap:5px;margin-left:58px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+/* portraits */
+.brow{display:flex;align-items:flex-end;gap:10px;align-self:flex-start;max-width:92%;animation:pop .25s ease-out}
+.brow .msg{max-width:none;animation:none}
+.pic{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--accent);overflow:hidden;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-style:italic;font-size:16px}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pic.big img,.chathead .pic img{object-fit:cover;object-position:50% 22%;border-radius:50%;filter:grayscale(1) contrast(1.05)}
+.pic.big img.emblem,.chathead .pic img.emblem{object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.pic.big:has(img:not(.emblem)),.chathead .pic:has(img:not(.emblem)){border:2px solid var(--accent);outline:1px solid var(--line);outline-offset:2px}
+.pic.big{width:50px;height:50px;font-size:17px;border:none;background:transparent}
+.chathead .pic{width:52px;height:52px;border:none;background:transparent;color:#fff}
+/* coach */
+.msg.coach{align-self:center;max-width:94%;background:#fbf7ef;border:1px dashed var(--line);font-size:14px;font-family:var(--sans)}
+.msg.coach::before{content:"Style coach";display:block;font-size:9px;letter-spacing:3px;text-transform:uppercase;font-weight:600;color:var(--accent);margin-bottom:4px}
+.msg.coach.good{background:#fff;border-style:solid;border-color:var(--gold)}
+.msg.coach.good::before{content:"★ Bravo";color:var(--gold)}
+.msg.coach code{background:var(--soft);padding:0 5px;font-weight:600;font-family:inherit}
+/* progress */
+.progress{display:flex;gap:0;flex-wrap:wrap;padding:0;background:var(--card);border-bottom:1px solid var(--line)}
+.pg{flex:1 1 auto;text-align:center;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;padding:7px 6px;color:#b0a79c;border-right:1px solid #e4ddd2}
+.pg:last-child{border-right:none}
+.pg.on{background:var(--accent);color:#fff}
+.pg.half{color:var(--ink);background:var(--soft)}
+/* toolbox */
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;border-top:1px solid var(--line);background:var(--card);scrollbar-width:none;align-items:center}
+.cats::-webkit-scrollbar{display:none}
+.cats>span{font-family:var(--serif)!important;font-style:italic;font-size:15px!important;font-weight:400!important;margin-right:4px}
+.cat{flex:none;font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 11px;border:1px solid var(--line);border-radius:0;background:transparent;cursor:pointer;color:var(--ink)}
+.cat.on{background:var(--ink);color:var(--paper)}
+.toggle{font-family:var(--sans);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;border:none;border-bottom:1px solid var(--line);background:none;padding:3px 2px;cursor:pointer;margin-left:auto;flex:none}
+.tool{background:var(--card);padding:4px 14px 12px;font-size:13.5px;max-height:34vh;overflow-y:auto}
+.tool.hidden{display:none}
+.tool h4{font-family:var(--sans);font-weight:600;font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:10px 0 5px}
+.tool .goal{font-family:var(--serif);font-style:italic;font-size:16px;border-bottom:1px solid #e4ddd2;padding-bottom:6px}
+.words{display:flex;flex-wrap:wrap;gap:5px}
+.w{padding:4px 9px;border:1px solid #cfc6b8;background:#fff;font-weight:500;font-size:13px;cursor:pointer;transition:all .15s}
+.w:hover{border-color:var(--ink)}
+.w.qw{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.w.aux{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.pattern{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin:5px 0;border:1px solid var(--line);width:fit-content;max-width:100%}
+.pattern span{padding:4px 9px;font-weight:500;font-size:12px;border-right:1px solid var(--line)}
+.pattern span:last-child{border-right:none}
+.p-qw{background:var(--ink);color:var(--paper)}.p-aux{background:var(--soft);color:var(--accent);font-weight:700!important}.p-s{background:#fff}.p-v{background:#fff;font-style:italic}.p-x{background:#faf7f1;color:var(--muted)}
+.tip{background:var(--soft);border-left:3px solid var(--accent);padding:7px 10px;margin-top:8px;font-size:13px}
+/* input */
+.inputrow{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card)}
+.inputrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border:none;border-bottom:1px solid var(--line);background:transparent;outline:none;font-family:var(--serif);font-style:italic}
+.inputrow input:focus{border-bottom:2px solid var(--accent)}
+.btn{font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;padding:11px 16px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper);cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--accent);border-color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn.mic.rec{background:var(--accent);color:#fff}
+/* notes */
+.notes{padding:18px}
+.notes h2{font-size:30px;font-weight:400;margin-bottom:6px}
+.notes h2::before{content:"The";font-style:italic;font-size:.6em;margin-right:6px;color:var(--accent)}
+.notes .hint{font-size:13px;margin-bottom:14px;color:#4a443e;line-height:1.5}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.team input{font:inherit;padding:9px 2px;border:none;border-bottom:1px solid var(--line);background:transparent;font-size:15px;outline:none}
+.row{border:1px solid var(--line);margin-bottom:12px;background:#fff}
+.row label{display:block;background:transparent;font-family:var(--serif);font-weight:400;font-size:17px;padding:10px 12px 8px;border-bottom:1px solid #e4ddd2}
+.row textarea{width:100%;border:none;font:inherit;font-size:15px;padding:10px 12px;min-height:80px;resize:vertical;outline:none;background:transparent;line-height:1.5}
+.starters{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;border-bottom:1px dashed #e4ddd2;background:#fbf8f3}
+.st{font-size:12px;font-weight:500;padding:3px 8px;border:1px solid #cfc6b8;background:#fff;cursor:pointer;color:var(--ink);font-family:var(--sans)}
+.st:hover{border-color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#feedback{margin-top:14px;font-size:14px}
+#feedback .fb{padding:9px 12px;border:1px solid var(--line);margin-bottom:6px;background:#fff;border-left:4px solid #3c7a4a}
+#feedback .fb.warn{border-left-color:var(--accent);background:#fff}
+/* splash */
+.splash{position:fixed;inset:0;z-index:20;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:14px;transition:opacity .5s,visibility .5s}
+.splash.gone{opacity:0;visibility:hidden}
+.splash .frame{position:relative;max-height:56vh;aspect-ratio:1055/1491;max-width:92vw;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.splash img{width:100%;height:100%;object-fit:cover;display:block}
+.splash .title{text-align:center;font-family:var(--serif);color:var(--ink)}
+.splash .title small{display:block;font-family:var(--sans);font-size:clamp(8px,1.6vh,11px);letter-spacing:4px;text-transform:uppercase}
+.splash .title b{display:block;font-weight:400;font-size:clamp(26px,6.2vh,56px);line-height:.95;text-transform:uppercase;margin-top:4px}
+.splash .title i{font-size:clamp(14px,2.6vh,22px);color:#b3122e}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--paper);padding:11px 18px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;transition:transform .25s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;font-size:9.5px;letter-spacing:4px;color:var(--muted);padding:16px 0 4px;text-transform:uppercase;border-top:1px solid var(--line);margin-top:16px}
+@media(min-width:700px){.dz .pic{aspect-ratio:4/3}}
+@media(max-width:480px){.chathead .online{display:none}.dz small{display:none}.team{grid-template-columns:1fr}.msg{max-width:92%}.dz .pic{font-size:30px}.chathead b{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <div class="title"><small>N°3e · The Interview Issue</small><i>Interview a</i><b>Fashion Legend</b></div>
+  <div class="frame"><img src="img/poster.jpg" alt=""></div>
+  <button class="btn" id="start">Start the interview</button>
+</div>
+<div class="app">
+  <header>
+    <div class="kicker"><span>N°3e</span><span>The Interview Issue</span><span>BROT2YOU</span></div>
+    <h1><em>Interview a</em>Fashion Legend</h1>
+    <p>Three icons · <b>six questions</b> · your own words</p>
+  </header>
+
+  <div class="picker" id="picker"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-v="chat">Interview</button>
+    <button class="tab" data-v="notes">My findings</button>
+  </div>
+
+  <section class="view on" id="v-chat">
+    <div class="card chatbox">
+      <div class="chathead">
+        <div class="pic" id="hAv"></div>
+        <div><b id="hName"></b><small id="hTag"></small></div>
+        <span class="online">● Live</span>
+      </div>
+      <div class="disclaimer">Simulated interview: the answers are based on real facts, but they are not the designer's real words.</div>
+      <div class="progress" id="progress"></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="cats" id="cats"></div>
+      <div class="tool" id="tool"></div>
+      <form class="inputrow" id="form" autocomplete="off">
+        <input id="q" placeholder="Ask your question in English…" maxlength="200">
+        <button type="button" class="btn ghost mic" id="mic" title="Speak" hidden>🎤</button>
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="view" id="v-notes">
+    <div class="card notes">
+      <h2>My findings</h2>
+      <p class="hint">Write full sentences in English, <b>with your own words</b>, in the <b>3rd person</b> (he / she). Tap a sentence starter to begin. Then check your writing, copy it and post it in your team's Pearltrees collection.</p>
+      <div class="team">
+        <input id="teamName" placeholder="Team name">
+        <input id="names" placeholder="Your names">
+      </div>
+      <div id="rows"></div>
+      <div class="actions">
+        <button class="btn" id="check">Check my writing</button>
+        <button class="btn ghost" id="copy">Copy for Pearltrees</button>
+        <button class="btn ghost" id="dl">Download .txt</button>
+        <button class="btn ghost" id="clear">Clear</button>
+      </div>
+      <div id="feedback"></div>
+    </div>
+  </section>
+
+  <footer>Fashion Legends — by BROT2YOU</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   VISUALS — files in the img/ folder next to index.html
+   ========================================================= */
+const COVERS  = {quant:"img/cover-quant.jpg",  westwood:"img/cover-westwood.jpg",  mcqueen:"img/cover-mcqueen.jpg"};
+const PHOTOS  = {quant:"img/photo-quant.jpg", westwood:"img/photo-westwood.jpg", mcqueen:"img/photo-mcqueen.jpg"};
+const AVATARS = {quant:"img/avatar-quant.png", westwood:"img/avatar-westwood.png", mcqueen:"img/avatar-mcqueen.png"};
+const INITIALS = {quant:"MQ", westwood:"VW", mcqueen:"AM"};
+
+/* =========================================================
+   DATA — DESIGNERS
+   Each answer list rotates when a question is asked again.
+   ========================================================= */
+const DESIGNERS = {
+quant:{
+  name:"Mary Quant", tag:"British designer · 1930–2023", emoji:"🌼", color:"#111111",
+  hello:"Hello! I'm <b>Mary Quant</b>, a British designer from <b>London</b>. In the <b>1960s</b>, I dressed a whole new generation of young people. Ask me anything!",
+  a:{
+    bio:["My story in a few words: I was born in <b>London</b> in <b>1930</b>. I studied <b>art</b> at Goldsmiths College. In <b>1955</b>, I opened my first shop, <b>Bazaar</b>, on the <b>King's Road</b> in Chelsea. In the <b>1960s</b>, I made the <b>miniskirt</b> famous all over the world. I died in <b>2023</b>, at the age of 93."],
+    age:["I was born on <b>11 February 1930</b>. I died on 13 April 2023, so I was <b>93</b>. A long and colourful life!"],
+    birthplace:["I was born in <b>Blackheath</b>, in south-east <b>London</b>. I'm <b>British</b>, and my parents came from <b>Wales</b>."],
+    name:["My full name is <b>Barbara Mary Quant</b>. Everybody called me Mary. My logo was a <b>daisy</b> — a simple flower with five petals."],
+    childhood:["My parents were both <b>teachers</b>, from Wales. They wanted me to become a teacher too! But I loved <b>clothes</b>: as a child, I already cut and changed my own clothes. I hated the clothes made for children — they were so boring!"],
+    career:["I studied <b>illustration</b> at Goldsmiths College in London. Then I worked for a <b>hat maker</b>. In <b>1955</b>, with my husband and a friend, I opened <b>Bazaar</b>, a shop on the <b>King's Road</b>. Soon I designed my own clothes, then I sold them in big shops in Britain and in the <b>USA</b>. Later I created <b>make-up</b> too. The Queen made me a <b>Dame</b> in 2015."],
+    personal:["I met my husband, <b>Alexander Plunket Greene</b>, at art school. We got <b>married</b> in 1957 and we worked together all our lives. We had one son, <b>Orlando</b>, born in 1970."],
+    death:["I died on <b>13 April 2023</b>, at home in Surrey, in England, at the age of 93. In 2019, the <b>V&A museum</b> in London made a big exhibition about my work."],
+    famous:["I'm famous for:<ul><li>the <b>miniskirt</b> — I named it after my favourite car, the <b>Mini</b>!</li><li><b>hot pants</b> (very short shorts)</li><li><b>colourful tights</b></li><li>shiny <b>PVC raincoats</b></li><li>my <b>daisy</b> logo</li></ul>Some people say the French designer André Courrèges invented the miniskirt — but the girls on the King's Road wore it first!"],
+    opinion:["For me, fashion is about <b>fun</b> and <b>freedom</b>. Fashion should be for <b>young people</b>, not only for rich ladies. I wanted clothes that girls could <b>afford</b>.","Fashion is a mirror of its time. In the 1960s, young people wanted to <b>change the world</b> — and their clothes changed too!"],
+    trends:["Trends come from the <b>street</b> and from <b>young people</b>. The miniskirt started in the King's Road, with girls who wanted to <b>run</b>, <b>dance</b> and catch the bus! A trend is <b>new</b>, <b>fun</b> and a bit <b>shocking</b> at first.","Fashion always <b>changes</b>: what is shocking today is normal tomorrow. In 1965, the miniskirt was a scandal. Today, nobody is surprised!"],
+    purposes:["Clothes give you <b>freedom</b>: you can move, dance, work. They also show that you are <b>young</b> and <b>modern</b>. In the 1960s, clothes said: <i>we are a new generation!</i>","Why wear trendy clothes? To <b>express yourself</b>, to feel <b>confident</b>, and to be different from your parents!"],
+    style:["My style is <b>young</b>, <b>simple</b> and <b>playful</b>. Short skirts, simple shapes, <b>bright colours</b> or <b>black and white</b>, big <b>polka dots</b>, stripes, <b>geometric</b> patterns. I loved new materials like <b>PVC</b>. And the <b>bob haircut</b> went perfectly with my clothes!"],
+    advice:["My advice:<ul><li>Design clothes for <b>your</b> generation, not for your parents.</li><li>Make them <b>practical</b>: you must be able to run and dance.</li><li>Play with <b>colours</b>, <b>shapes</b> and <b>new materials</b>.</li><li>Don't be afraid to <b>shock</b> a little!</li></ul>"],
+    today:["Today, young people find trends on their <b>phones</b>, not in the King's Road! That's fun, but be careful: <b>fast fashion</b> produces too many clothes. Choose clothes you <b>really love</b> and wear them for a long time."],
+    others:["Vivienne Westwood opened her shop on the <b>King's Road</b> too — after me! She was the queen of <b>punk</b>. Alexander McQueen was more <b>dramatic</b> and <b>dark</b>. Three generations of <b>London</b> fashion!"],
+    favourite:["My favourite colours? <b>Black and white</b>, and very <b>bright</b> colours like orange and yellow. And of course my favourite flower: the <b>daisy</b>!"],
+    fallback:["Sorry, I don't understand. Ask me about my <b>life</b>, the <b>miniskirt</b>, my <b>style</b> or my <b>advice</b>!","Hmm? Try a simple question, like: <i>What are you famous for?</i>"]
+  }
+},
+westwood:{
+  name:"Vivienne Westwood", tag:"British designer · 1941–2022", emoji:"🧷", color:"#b3122e",
+  hello:"Hello, darling! I'm <b>Vivienne Westwood</b>, a British designer from England. People called me the <b>Queen of Punk</b>. Go on, ask me your questions!",
+  a:{
+    bio:["My story: I was born in <b>1941</b> in a small village in <b>England</b>. First I was a <b>primary school teacher</b>! In <b>1971</b> I opened a shop in <b>London</b> with Malcolm McLaren, and we created the <b>punk</b> look. Then I became an international designer and an <b>activist</b> for the planet. I died in London in <b>December 2022</b>, at 81."],
+    age:["I was born on <b>8 April 1941</b>. I died on 29 December 2022, so I was <b>81</b>. I worked and protested until the end!"],
+    birthplace:["I was born in <b>Tintwistle</b>, a small village in <b>Derbyshire</b>, in the north of <b>England</b>. I'm British. My family moved to <b>London</b> when I was a teenager."],
+    name:["My real name is <b>Vivienne Isabel Swire</b>. <b>Westwood</b> is the name of my first husband, Derek Westwood. And my nickname? The <b>Queen of Punk</b>!"],
+    childhood:["I came from an ordinary <b>working-class</b> family. My father's family were <b>shoemakers</b> and my mother worked in a <b>cotton factory</b>. As a teenager, I already <b>made my own clothes</b>!"],
+    career:["I trained as a <b>teacher</b>. Then I met <b>Malcolm McLaren</b>, and in <b>1971</b> we opened a shop at 430 <b>King's Road</b> in London. We made clothes for the band the <b>Sex Pistols</b>. In <b>1981</b>, I did my first fashion show, the <b>‘Pirate’</b> collection. I was British Designer of the Year twice, and the Queen made me a <b>Dame</b> in 2006."],
+    personal:["I married <b>Derek Westwood</b> and we had a son, Ben. With <b>Malcolm McLaren</b>, I had another son, Joseph. Later I married <b>Andreas Kronthaler</b>, an Austrian designer and my former student. We worked together for many years."],
+    death:["I died on <b>29 December 2022</b> in <b>London</b>, at 81. My husband Andreas continues my brand. And my ideas for the <b>planet</b> continue too, I hope!"],
+    famous:["I'm famous for:<ul><li>the <b>punk look</b> of the 1970s: ripped T-shirts, <b>safety pins</b>, chains</li><li><b>tartan</b>, the Scottish fabric</li><li>the <b>‘Pirate’</b> collection (1981)</li><li><b>corsets</b> and very high <b>platform shoes</b> — the model Naomi Campbell fell in them on the catwalk in 1993!</li><li>my logo, the <b>orb</b></li></ul>"],
+    opinion:["For me, fashion is a way to <b>say something</b>. I used my clothes to <b>protest</b> and to question authority. But today we buy <b>too much</b>. My motto: <b>Buy less, choose well, make it last.</b>","Fashion is not just about looking good. It's about <b>culture</b> and <b>ideas</b>. Read books, visit museums — then you'll have something to say with your clothes!"],
+    trends:["Trends often come from the <b>street</b>, from <b>young people</b> and from <b>music</b>. Punk started in the streets of London! A trend is often a <b>rebellion</b> against the older generation. But don't be a <b>victim</b> of trends: be <b>yourself</b>.","A characteristic of fashion: it <b>changes all the time</b> and it <b>recycles the past</b>. I took ideas from history — pirates, 18th-century corsets — and made them new."],
+    purposes:["Why wear trendy clothes? To <b>express your identity</b>, to show you belong to a <b>group</b> — like the punks — and to <b>send a message</b>. I put slogans on T-shirts to <b>protest</b> for the planet!","Clothes give you <b>confidence</b>. When you wear something you love, you feel stronger. And clothes can <b>shock</b> people and make them think."],
+    style:["My style is <b>punk</b> and <b>rebellious</b>, but also <b>historical</b>. I mixed street clothes with history: corsets, pirates, kings and queens. I loved <b>tartan</b>, <b>safety pins</b>, <b>asymmetry</b> and <b>slogans</b>. Nothing was too crazy!"],
+    advice:["My advice, darling:<ul><li>Find <b>your own look</b>: mix old and new.</li><li>Go to <b>second-hand shops</b> and <b>customise</b> old clothes: cut them, pin them, paint them!</li><li>Put a <b>message</b> on your clothes.</li><li><b>Buy less, choose well, make it last.</b></li></ul>"],
+    today:["Today, <b>fast fashion</b> is a disaster for the <b>planet</b>: too many cheap clothes, too much pollution. I launched a campaign called <b>Climate Revolution</b>. Please, buy less and <b>repair</b> your clothes!"],
+    others:["Mary Quant opened her shop on the King's Road before me — she invented <b>60s</b> fashion for young people. I was the <b>punk</b> rebel! Alexander McQueen was another British rebel. <b>London</b> is a great place for crazy ideas!"],
+    favourite:["My favourite fabric? <b>Tartan</b>, of course! I love its colours and its history. And I loved <b>orange</b> hair — I had bright orange hair for years!"],
+    fallback:["Sorry, darling, I don't get it. Ask me about my <b>life</b>, <b>punk</b>, <b>fashion</b> or my <b>advice</b>!","Hmm? Try a simple question, like: <i>What is your style?</i>"]
+  }
+},
+mcqueen:{
+  name:"Alexander McQueen", tag:"British designer · 1969–2010", emoji:"💀", color:"#3a1a4d",
+  hello:"Hi! I'm <b>Lee Alexander McQueen</b>, a designer from <b>London</b>. My fashion shows were like dark <b>fairy tales</b>. What do you want to know?",
+  a:{
+    bio:["My story: I was born in <b>London</b> in <b>1969</b>. My father was a <b>taxi driver</b>. I left school at 16 and I learned to make suits in the best tailors' shops of <b>Savile Row</b>. Then I studied at <b>Central Saint Martins</b>, a famous art school. I created my own brand and I was head designer at <b>Givenchy</b> in Paris. I died in <b>2010</b>, at only 40."],
+    age:["I was born on <b>17 March 1969</b>. I died in February <b>2010</b>: I was only <b>40</b>."],
+    birthplace:["I was born in <b>Lewisham</b>, in south <b>London</b>, and I grew up in the <b>East End</b> of London. I'm <b>British</b>, and my family had <b>Scottish</b> roots — very important for me!"],
+    name:["My full name is <b>Lee Alexander McQueen</b>. My family called me Lee. I used my middle name, <b>Alexander</b>, for my brand."],
+    childhood:["I was the <b>youngest of six children</b>. My father was a taxi driver and my mother was a <b>teacher</b>. I was drawing <b>dresses</b> when I was very small. I also loved <b>birds</b> — I watched them from the roof of our building!"],
+    career:["At <b>16</b>, I left school and became an <b>apprentice</b> tailor on <b>Savile Row</b>, in London. I also made <b>theatre costumes</b> and worked in <b>Milan</b>. In <b>1992</b> I finished my master's at Central Saint Martins: a famous fashion editor, <b>Isabella Blow</b>, bought my whole collection! From <b>1996 to 2001</b>, I was head designer at <b>Givenchy</b>. I was British Designer of the Year <b>four times</b>."],
+    personal:["I was very close to my <b>mother</b>, Joyce, and to my friend <b>Isabella Blow</b>, who discovered me. In 2000 I married my partner, <b>George Forsyth</b>. I also loved my <b>dogs</b> very much."],
+    death:["I died in <b>London</b> on <b>11 February 2010</b>, at only 40, a few days after my mother died. It was a big shock for the fashion world. My assistant <b>Sarah Burton</b> continued my brand — she designed <b>Kate Middleton's wedding dress</b> in 2011."],
+    famous:["I'm famous for:<ul><li>my <b>shows</b>, like theatre: in 1999, two <b>robots</b> sprayed paint on a model's white dress!</li><li>the <b>skull</b> scarf</li><li>very low <b>‘bumster’ trousers</b></li><li>the <b>‘armadillo’ shoes</b> of my last collection, Plato's Atlantis (2010)</li><li>the exhibition <b>‘Savage Beauty’</b> in New York and London</li></ul>"],
+    opinion:["For me, fashion is <b>art</b>. Fashion must create <b>emotions</b>. I didn't want people to leave my shows indifferent: I wanted them to <b>feel something</b> — even fear!","Fashion can be <b>beautiful</b> and <b>dark</b> at the same time. Life is like that too."],
+    trends:["I wasn't interested in <b>following</b> trends: I wanted to <b>create</b> them! Trends start with <b>daring</b> ideas. But a crazy idea is nothing without <b>technique</b>: clothes must be <b>well made</b>.","A characteristic of fashion: it's always <b>looking for something new</b>. It takes ideas from <b>history</b>, <b>nature</b> and <b>technology</b> and mixes them."],
+    purposes:["Clothes are like <b>armour</b>: they <b>protect</b> you and make you feel <b>strong</b>. I wanted women to look <b>powerful</b>. Clothes can also <b>tell a story</b>.","Why wear trendy clothes? To feel <b>confident</b>, to show your <b>personality</b>, and sometimes to <b>surprise</b> people."],
+    style:["My style is <b>dramatic</b>, <b>theatrical</b> and <b>dark romantic</b>. I mixed perfect <b>tailoring</b> from Savile Row with <b>nature</b> (birds, feathers, shells), <b>history</b> and my <b>Scottish</b> roots, with <b>tartan</b>. And of course: <b>skulls</b>!"],
+    advice:["My advice for your creations:<ul><li>Learn the <b>technique</b> first: drawing, cutting, sewing.</li><li>Find <b>inspiration</b> in nature, history and your own <b>roots</b>.</li><li>Tell a <b>story</b> with your clothes.</li><li>Don't be <b>afraid</b> to be different!</li></ul>"],
+    today:["I loved <b>technology</b>: in 2009, my show Plato's Atlantis was one of the first fashion shows broadcast <b>live on the internet</b>. Today, use technology, but keep your <b>imagination</b>!"],
+    others:["Mary Quant gave fashion to <b>young people</b> in the 60s. Vivienne Westwood was a London <b>rebel</b>, like me. Three very different styles — compare us!"],
+    favourite:["I loved <b>black</b>, <b>red</b> and <b>tartan</b>. And <b>birds</b> — they appear in many of my collections."],
+    fallback:["Sorry, I don't understand. Ask me about my <b>life</b>, my <b>shows</b>, my <b>style</b> or my <b>advice</b>.","Hmm… Try again with a simple question, like: <i>What are you famous for?</i>"]
+  }
+}
+};
+
+/* Common answers, adapted to each designer */
+const COMMON = {
+  howareyou:["I'm very well, thank you! And you? Ready for the interview?"],
+  thanks:["You're welcome! Any other question?","My pleasure! Don't forget to write your findings."],
+  bye:["Goodbye! Good luck with your own fashion creations! 👋"],
+  french:["Oh no — <b>in English, please!</b> 😉 This is your English class. Try: <i>Where were you born?</i>"],
+};
+
+/* =========================================================
+   INTENT ENGINE
+   kw: word/phrase matches. A trailing * = prefix match.
+   ========================================================= */
+const INTENTS = [
+ {id:"hello",   kw:["hello","hi","hey","good morning","good afternoon","good evening","nice to meet"]},
+ {id:"howareyou",kw:["how are you","how do you do","are you ok","are you fine"]},
+ {id:"thanks",  kw:["thank*","thx","cheers"]},
+ {id:"bye",     kw:["bye","goodbye","see you"]},
+ {id:"bio",     kw:["biography","your life","about you","about yourself","tell me about you","introduce yourself","your story","present yourself","who are you"]},
+ {id:"name",    kw:["your name","real name","nickname","call you","called","mary","lee","full name"]},
+ {id:"age",     kw:["how old","age","birthday","date of birth","when were you born","what year","when did you born","which year"]},
+ {id:"birthplace",kw:["where were you born","where are you from","where do you come from","where did you born","birthplace","nationality","country","city","town","village","where did you live","where do you live","british","french","english"]},
+ {id:"childhood",kw:["child","childhood","young","parent*","mother","mum","mom","father","dad","family","brother*","sister*","school","orphan*","grow up","grew up","teenager"]},
+ {id:"career",  kw:["job","work*","career","profession*","professional life","start*","begin*","began","first shop","shop","stud*","train*","become a designer","became a designer","how did you become","company","brand","givenchy","savile row","teacher","award*","prize*"]},
+ {id:"personal",kw:["personal life","private life","married","marry","wife","husband","love","lover","children","kids","son*","boyfriend","girlfriend","partner","friend*","war","dog*"]},
+ {id:"death",   kw:["die","died","death","dead","alive","still alive","pass away","passed away"]},
+ {id:"famous",  kw:["famous","creation*","known for","iconic","masterpiece","best work","perfume","little black dress","bag","handbag","collection*","fashion show*","show*","catwalk","exhibition","skull","punk look","safety pin*","miniskirt*","mini skirt*","mini","hot pants","daisy","tights","raincoat*","tartan","corset*","bumster*","invent*","logo"]},
+ {id:"opinion", kw:["opinion","what do you think","think about fashion","what is fashion","fashion means","fashion mean","definition","important","importance","why do you like fashion","do you like fashion","love fashion","feel about fashion","fashion for you"]},
+ {id:"trends",  kw:["trend*","characteristic*","fashionable","in fashion","out of fashion","change*","new","cool","popular","season*"]},
+ {id:"purposes",kw:["purpose*","why wear","why do people","why people","what for","function","role","aim","goal","use of","useful","express","message","why buy","why fashion"]},
+ {id:"style",   kw:["your style","style","specific*","special","different","unique","describe","signature","fabric*","material*","inspiration*","inspire*","influence*"]},
+ {id:"favourite",kw:["favourite","favorite","colour*","color*","prefer*"]},
+ {id:"advice",  kw:["advice","advise","tip*","help me","create","design my","make my own","my own","recommend*","should i","can i","how to","how can","what must","idea for me","ideas for me","suggest*","i need","design*","what do i"]},
+ {id:"today",   kw:["today","nowadays","modern","fast fashion","social media","instagram","tiktok","internet","phone*","planet","environment*","ecolog*","climate","pollution","shein","technology"]},
+ {id:"others",  kw:["mary","quant","westwood","vivienne","mcqueen","alexander","other designer*","colleague*","rival*","compare","comparison"]},
+];
+
+const FR = ["je","tu","vous","est","quel","quelle","pourquoi","comment","bonjour","salut","ou","quand","ton","ta","tes","vos","votre","mode","vetement","vetements","merci","c'est","es","suis","avez","as","qui"];
+const EN_HINT = ["you","your","what","where","when","why","how","the","is","are","do","did","were","was","who","born","fashion","clothes","style"];
+
+function norm(s){
+  return " " + s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim() + " ";
+}
+function hit(t, kw){
+  if (kw.endsWith("*")) return t.includes(" " + kw.slice(0,-1));
+  return t.includes(" " + kw + " ");
+}
+function detect(raw, designerKey){
+  const t = norm(raw);
+  const words = t.trim().split(" ");
+  const fr = words.filter(w=>FR.includes(w)).length;
+  const en = words.filter(w=>EN_HINT.includes(w)).length;
+  if (fr >= 2 && en === 0) return "french";
+  const scores = {};
+  for (const it of INTENTS){
+    let s = 0;
+    for (const kw of it.kw) if (hit(t,kw)) s += kw.replace("*","").split(" ").length + (kw.includes(" ")?1:0);
+    if (s) scores[it.id] = s;
+  }
+  // disambiguation rules
+  if (hit(t,"born")){
+    if (hit(t,"where")) scores.birthplace = (scores.birthplace||0)+4;
+    else if (hit(t,"when")||hit(t,"year")) scores.age = (scores.age||0)+4;
+    else scores.birthplace = (scores.birthplace||0)+2;
+  }
+  if (hit(t,"where") && hit(t,"from")) scores.birthplace=(scores.birthplace||0)+3;
+  if (hit(t,"old")) scores.age=(scores.age||0)+2;
+  if (hit(t,"advice")||hit(t,"advise")||hit(t,"tip*")) scores.advice=(scores.advice||0)+4;
+  if (hit(t,"purpose*")||hit(t,"why")&&hit(t,"wear")) scores.purposes=(scores.purposes||0)+3;
+  if (hit(t,"trend*")) scores.trends=(scores.trends||0)+2;
+  if (hit(t,"opinion")||(hit(t,"think")&&hit(t,"fashion"))) scores.opinion=(scores.opinion||0)+3;
+  if (hit(t,"style") && (hit(t,"your")||hit(t,"specific*"))) scores.style=(scores.style||0)+2;
+  if (hit(t,"die")||hit(t,"died")||hit(t,"death")) scores.death=(scores.death||0)+3;
+  if (hit(t,"how") && hit(t,"die")) scores.death=(scores.death||0)+2;
+  // a designer asked about him/herself by name is not "others"
+  if (scores.others && designerKey){
+    const self = {quant:["mary","quant"],westwood:["westwood","vivienne"],mcqueen:["mcqueen","alexander","lee"]}[designerKey];
+    const otherNames = ["mary","quant","westwood","vivienne","mcqueen","alexander","other designer*","colleague*","compare","comparison"]
+      .filter(k=>!self.includes(k));
+    if (!otherNames.some(k=>hit(t,k))) delete scores.others;
+  }
+  if (scores.others) scores.others += 5;
+  if (["love","married","marry","children","kids","husband","wife","partner"].some(k=>hit(t,k))) scores.personal=(scores.personal||0)+3;
+  if (["fast fashion","today","nowadays","planet","climate","environment*","social media","tiktok","instagram"].some(k=>hit(t,k))) scores.today=(scores.today||0)+6;
+  let best = null, bs = 0;
+  for (const [k,v] of Object.entries(scores)) if (v > bs){ best = k; bs = v; }
+  return best || "fallback";
+}
+
+const used = {};
+function answer(designerKey, intent){
+  const d = DESIGNERS[designerKey];
+  if (intent === "hello") return d.hello;
+  const list = d.a[intent] || COMMON[intent] || d.a.fallback;
+  const key = designerKey + ":" + intent;
+  const i = used[key] || 0;
+  used[key] = i + 1;
+  let out = list[i % list.length];
+  if (i >= list.length && !["fallback","thanks","bye","french","howareyou"].includes(intent))
+    out = "As I told you… " + out;
+  return out;
+}
+
+/* =========================================================
+   TOOLBOX — helps students BUILD questions (no ready-made questions)
+   ========================================================= */
+const TOPICS = [
+ {id:"bio", label:"Biography",
+  goal:"Find out: age · place of birth · professional life · personal life.",
+  qw:["When","Where","How old","What","How","Who"], aux:["was","were","did","are","do"],
+  words:["to be born","to grow up","childhood","to become","a job","a career","to start","to get married","children","to die"],
+  patterns:[[["qw","Question word"],["aux","was / were"],["s","you"],["x","…"],["?","?"]],
+            [["qw","Question word"],["aux","did"],["s","you"],["v","BASE verb"],["x","…"],["?","?"]],
+            [["aux","Did / Were"],["s","you"],["x","…"],["?","?"]]],
+  tip:"They are talking about the <b>past</b>: use <b>did</b> + base verb, or <b>was / were</b>."},
+ {id:"opinion", label:"Opinion",
+  goal:"Find out: their general opinion about fashion.",
+  qw:["What","Why","How"], aux:["do","is","does"],
+  words:["to think","to feel","an opinion","to mean","important","to like","to love","to hate"],
+  patterns:[[["qw","Question word"],["aux","do"],["s","you"],["v","verb"],["x","about …"],["?","?"]],
+            [["qw","Question word"],["aux","is"],["s","fashion"],["x","…"],["?","?"]]],
+  tip:"<b>think about</b> / <b>think of</b> — never “think on”."},
+ {id:"trends", label:"Trends",
+  goal:"Find out: the characteristics of fashion and trends.",
+  qw:["What","Where","How","Why","How long"], aux:["is","are","do","does"],
+  words:["a trend","trendy","fashionable","to change","to last","to come from","a characteristic","new","old-fashioned"],
+  patterns:[[["qw","Question word"],["aux","is / are"],["s","…"],["?","?"]],
+            [["qw","Question word"],["aux","do"],["s","trends"],["v","verb"],["x","…"],["?","?"]]],
+  tip:"<b>a trend</b> (noun) → <b>trendy</b> (adjective). Plural subject → <b>do</b>, singular → <b>does</b>."},
+ {id:"purposes", label:"Purposes",
+  goal:"Find out: why people wear trendy clothes.",
+  qw:["Why","What","How"], aux:["do","is","can"],
+  words:["a purpose","to wear","to express","to show","a message","to feel","confident","to belong to","a group"],
+  patterns:[[["qw","Question word"],["aux","do"],["s","people / teenagers"],["v","verb"],["x","…"],["?","?"]],
+            [["aux","Can"],["s","clothes"],["v","verb"],["x","…"],["?","?"]]],
+  tip:"<b>to wear</b> clothes (porter) ≠ <b>to carry</b> a bag (transporter)."},
+ {id:"style", label:"Style",
+  goal:"Find out: what is special about their style and clothes.",
+  qw:["What","How","Why","Which"], aux:["is","are","do","would"],
+  words:["a style","unique","famous for","a colour","a fabric","a creation","to be inspired by","to describe","different from"],
+  patterns:[[["qw","Question word"],["aux","is"],["s","your …"],["?","?"]],
+            [["qw","How"],["aux","would"],["s","you"],["v","verb"],["x","…"],["?","?"]],
+            [["qw","What"],["aux","are"],["s","you"],["x","… for"],["?","?"]]],
+  tip:"A question can end with a preposition: <i>What are you …… <b>for</b>?</i>"},
+ {id:"advice", label:"Advice",
+  goal:"Find out: advice to help you create your own trendy clothes.",
+  qw:["What","How"], aux:["can","could","should"],
+  words:["advice","a tip","to give","to create","to design","to make","my own","should"],
+  patterns:[[["aux","Can / Could"],["s","you"],["v","verb"],["x","me …"],["?","?"]],
+            [["qw","Question word"],["aux","should"],["s","I"],["v","verb"],["x","…"],["?","?"]]],
+  tip:"<b>advice</b> is uncountable: no <b>an</b>, no <b>-s</b> → <i>some advice</i>, <i>a piece of advice</i>. Be polite: <b>please</b>, <b>could</b>."},
+ {id:"others", label:"Bonus",
+  goal:"Bonus: ask about today's fashion or the other designers.",
+  qw:["What","How","Why"], aux:["do","is"],
+  words:["fast fashion","the planet","social media","the other designers","different from","to compare"],
+  patterns:[[["qw","Question word"],["aux","do"],["s","you"],["v","verb"],["x","about …"],["?","?"]]],
+  tip:"Polite and curious: <i>I'd like to know…</i> / <i>Could you tell me…?</i>"},
+];
+const BIO_PARTS = {age:"age",birthplace:"birth",career:"job",personal:"private"};
+const TOPIC_OF = {bio:"bio",age:"bio",birthplace:"bio",name:"bio",childhood:"bio",career:"bio",personal:"bio",death:"bio",
+  opinion:"opinion",trends:"trends",purposes:"purposes",style:"style",famous:"style",favourite:"style",advice:"advice",today:"others",others:"others"};
+
+const ROWS = [
+ "Biography (age, place of birth, professional life, personal life, etc.)",
+ "Fashion: general opinion about fashion",
+ "Characteristics of fashion and trends",
+ "Purposes of trendy clothes",
+ "Specificity of the 3 designers' styles and clothes",
+ "Advice to help you create your own trendy clothes",
+];
+const STARTERS = [
+ ["He/She was born in …","He/She grew up in …","When he/she was young, …","He/She started his/her career as …","In …, he/she …","He/She died in …","at the age of …"],
+ ["According to him/her, fashion is …","He/She thinks that …","For him/her, …","He/She believes …","He/She doesn't like …"],
+ ["Fashion is always …","A trend is something that …","Trends come from …","He/She explains that …","but …"],
+ ["People wear trendy clothes to …","Clothes help us …","so that …","because …","Clothes can also …"],
+ ["Quant's style is …","whereas","Unlike Quant, …","Westwood's clothes are …","McQueen is famous for …","All three designers …"],
+ ["He/She advises us to …","He/She says we should …","We shouldn't …","First, … Then, … Finally, …"],
+];
+
+/* =========================================================
+   QUESTION COACH — spots mistakes, gives a hint, never the answer
+   ========================================================= */
+const SUBJ = ["you","he","she","they","it","i","we"];
+const AUXW = ["do","does","did","are","is","was","were","can","could","have","has","will","would","should","am","may","must"];
+const IRR_PAST = ["was","were","went","became","made","grew","began","had","saw","gave","took","met","came","did","got","thought","knew","wore","found","left","sold","bought","taught","told","became","lived","died","created","started","worked","opened","designed","married","studied"];
+function checkQuestion(raw){
+  const r = raw.trim();
+  const t = norm(r);
+  const w = t.trim().split(" ").filter(Boolean);
+  const intent = detect(r);
+  if (intent === "french") return {ok:false, tip:"In English, please! 🇬🇧 Use the toolbox to build your question."};
+  if (["hello","thanks","bye","howareyou"].includes(intent) && w.length <= 7) return {ok:true, social:true};
+  if (w.length < 3) return {ok:false, tip:"Write a <b>full question</b> (at least 3 words): question word + auxiliary + subject + verb."};
+  const has = s => t.includes(" "+s+" ");
+  if (/ (did|do|does) (you|he|she) born /.test(t)) return {ok:false, tip:"<code>born</code> doesn't go with <code>did / do</code>. It goes with the verb <b>BE</b> in the past."};
+  if (/ (are|is|am) (you|he|she) born /.test(t)) return {ok:false, tip:"You're talking about the <b>past</b>: change the form of BE."};
+  if (/ (you|he|she) (are|is|was|were)? ?born /.test(t) && w[0]!=="you" && /^ (where|when|what) (you|he|she) /.test(t)) return {ok:false, tip:"Missing auxiliary! Question word + <b>BE (past)</b> + subject + born?"};
+  if (has("how many years") && /( have| has)/.test(t)) return {ok:false, tip:"In English, you don't <i>have</i> years 😉. Look at the question words: <code>How …</code>?"};
+  if (has("since how long")) return {ok:false, tip:"“Since how long” is French! Try <code>How long …</code>?"};
+  if (/^ how old (you|he|she) /.test(t)) return {ok:false, tip:"Word order! How old + <b>verb BE</b> + subject?"};
+  if (/ does (you|i|they|we) /.test(t)) return {ok:false, tip:"<code>does</code> is for he / she / it. With <b>you</b>, use …?"};
+  if (/ do (he|she|it) /.test(t)) return {ok:false, tip:"With <b>he / she</b>, the auxiliary takes an <b>-s</b>: do → …?"};
+  if (/ you was /.test(t)) return {ok:false, tip:"With <b>you</b>, the past of BE is not “was”…"};
+  const m = t.match(/ did (you|he|she|they) ([a-z]+) /);
+  if (m && (IRR_PAST.includes(m[2]) || /ed$/.test(m[2])) && !["need","feed","bleed","speed","seed"].includes(m[2]))
+    return {ok:false, tip:"After <code>did</code>, the verb goes back to its <b>base form</b> (no -ed, no irregular past)."};
+  for (let i=0;i<w.length-1;i++){
+    if (["where","when","what","why","how","which"].includes(w[i]) && SUBJ.includes(w[i+1]) && !(w[i]==="what"&&w[i+1]==="i") )
+      return {ok:false, tip:"Missing <b>auxiliary</b>! Put <code>do / does / did / are / were…</code> between the question word and the subject."};
+  }
+  if (/^ (you|he|she) (are|is|can|have|has|were|was|like|think|love|give|do) /.test(t) && r.endsWith("?"))
+    return {ok:false, tip:"In a question, the <b>auxiliary</b> comes <b>before</b> the subject."};
+  if (has("an advice") || has("advices") || has("informations"))
+    return {ok:false, tip:"<b>advice</b> and <b>information</b> are uncountable: no <i>an</i>, no <i>-s</i>. Try <code>some …</code> or <code>a piece of …</code>."};
+  if (/ think (on|to) /.test(t)) return {ok:false, tip:"Check the preposition after <b>think</b>: think <code>about</code> / <code>of</code>."};
+  const imperative = ["tell","describe","give","explain","talk","please","i'd","i","id"].includes(w[0]);
+  const isQ = ["where","when","what","why","how","who","which","whose"].includes(w[0]) || AUXW.includes(w[0]);
+  if (isQ && !r.endsWith("?")) return {ok:false, tip:"Almost! Don't forget the <b>question mark</b> <code>?</code>"};
+  if (!isQ && !imperative && w[0]!=="and" && w[0]!=="so") return {ok:false, tip:"Is it a question? Start with a <b>question word</b> or an <b>auxiliary</b>, and finish with <code>?</code>"};
+  if (/^[a-z]/.test(r)) return {ok:true, minor:"Tip: start your sentence with a <b>capital letter</b>."};
+  if (/ i /.test(t) && / i /.test(" "+r+" ")) return {ok:true, minor:"Tip: <b>I</b> always takes a capital letter."};
+  return {ok:true};
+}
+
+/* =========================================================
+   NOTES CHECKER — 3rd person, own words, enough detail
+   ========================================================= */
+function strip(html){ return html.replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," "); }
+function copiedFrom(text){
+  const tw = norm(text).trim().split(" ");
+  if (tw.length < 7) return false;
+  const all = [];
+  for (const d of Object.values(DESIGNERS)) for (const l of Object.values(d.a)) for (const s of l) all.push(norm(strip(s)));
+  for (let i=0;i+7<=tw.length;i++){
+    const chunk = " " + tw.slice(i,i+7).join(" ") + " ";
+    if (all.some(a=>a.includes(chunk))) return true;
+  }
+  return false;
+}
+function checkNote(text){
+  const issues = [];
+  const t = norm(text);
+  const n = t.trim() ? t.trim().split(" ").length : 0;
+  if (!n) return ["empty"];
+  if (/ (i|my|me|i'm|im|i've|myself) /.test(t)) issues.push("person");
+  if (copiedFrom(text)) issues.push("copy");
+  if (n < 12) issues.push("short");
+  if (!/[.!]/.test(text)) issues.push("punct");
+  return issues;
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+if (typeof document !== "undefined") {
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem("b2y-fashion-"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem("b2y-fashion-"+k, JSON.stringify(v)); }catch(e){} }
+};
+const params = new URLSearchParams(location.search);
+let current = "quant";
+const histories = {quant:[],westwood:[],mcqueen:[]};
+const progress = store.get("progress",{});
+for (const k of Object.keys(DESIGNERS)) progress[k] = progress[k] || {};
+let toolOpen = params.get("toolbox") !== "off";
+
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+
+function bioCount(k){ return Object.keys(BIO_PARTS).filter(p=>progress[k]["bio:"+p]).length; }
+function topicDone(k,id){ return id==="bio" ? bioCount(k)>=4 : !!progress[k][id]; }
+function designerDone(k){ return ["bio","opinion","trends","purposes","style","advice"].every(id=>topicDone(k,id)); }
+
+function portrait(k, cls="pic", set=AVATARS){
+  // Chat: real photo if present in img/, else the emblem, else initials. Covers: illustration.
+  const fb = `<span>${INITIALS[k]}</span>`;
+  const chain = set===AVATARS ? [PHOTOS[k], AVATARS[k]] : [set[k]];
+  const srcs = chain.filter(Boolean);
+  if (!srcs.length) return `<div class="${cls}">${fb}</div>`;
+  return `<div class="${cls}"><img src="${srcs[0]}" alt="${DESIGNERS[k].name}" data-next="${srcs.slice(1).join("|")}" onerror="portraitFallback(this,'${INITIALS[k]}')"></div>`;
+}
+function portraitFallback(img, ini){
+  const rest = (img.dataset.next||"").split("|").filter(Boolean);
+  if (rest.length){ img.dataset.next = rest.slice(1).join("|"); img.src = rest[0]; img.classList.add("emblem"); }
+  else img.parentNode.innerHTML = `<span>${ini}</span>`;
+}
+function renderPicker(){
+  $("#picker").innerHTML = Object.entries(DESIGNERS).map(([k,d])=>`
+    <div class="card dz ${k===current?"on":""} ${designerDone(k)?"visited":""}" data-k="${k}" style="--c:${d.color}">
+      <span class="done">✓ Complete</span>
+      ${portrait(k,"pic",COVERS)}<b>${d.name}</b><small>${d.tag}</small>
+    </div>`).join("");
+  $("#picker").querySelectorAll(".dz").forEach(el=>el.onclick=()=>select(el.dataset.k));
+}
+function renderProgress(){
+  const k = current;
+  $("#progress").innerHTML = TOPICS.filter(t=>t.id!=="others").map(t=>{
+    if (t.id==="bio"){ const c=bioCount(k); return `<span class="pg ${c>=4?"on":c?"half":""}">${t.label} ${c}/4</span>`; }
+    return `<span class="pg ${topicDone(k,t.id)?"on":""}">${t.label}</span>`;
+  }).join("");
+}
+function mark(k,intent){
+  if (BIO_PARTS[intent]) progress[k]["bio:"+intent]=1;
+  const tp = TOPIC_OF[intent]; if (tp && tp!=="bio") progress[k][tp]=1;
+  store.set("progress",progress); renderProgress();
+  if (designerDone(k) && !progress[k].celebrated){
+    progress[k].celebrated=1; store.set("progress",progress);
+    setTimeout(()=>addMsg("coach good",`Interview complete with ${DESIGNERS[k].name}! 🎉 Now go to <b>My findings</b> and write your notes — or interview another designer.`),900);
+  }
+  renderPicker();
+}
+
+function select(k){
+  current = k;
+  const d = DESIGNERS[k];
+  document.body.dataset.theme = k;
+  $("#hAv").outerHTML = portrait(k).replace('class="pic"','class="pic" id="hAv"'); $("#hName").textContent = d.name; $("#hTag").textContent = d.tag;
+  renderPicker(); renderProgress();
+  $("#msgs").innerHTML = "";
+  if (!histories[k].length) histories[k].push({who:"bot", html:d.hello});
+  histories[k].forEach(m=>addMsg(m.who,m.html,false));
+  showTab("chat");
+}
+
+function speakText(html){
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(strip(html).replace(/As I told you… /,""));
+  u.lang = "en-GB"; u.rate = .92;
+  const vs = speechSynthesis.getVoices();
+  const v = vs.find(v=>/en-GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function addMsg(who, html, save=true){
+  const el = document.createElement("div");
+  el.className = "msg " + who;
+  if (who==="bot"){
+    el.innerHTML = html;
+    if ("speechSynthesis" in window){
+      const b = document.createElement("button"); b.className="speak"; b.textContent="🔊"; b.title="Listen";
+      b.onclick = ()=>speakText(html); el.appendChild(b);
+    }
+  } else if (who.startsWith("coach")) el.innerHTML = html;
+  else el.textContent = html;
+  if (who==="bot"){
+    const wrap = document.createElement("div"); wrap.className = "brow";
+    wrap.innerHTML = portrait(current, "pic big");
+    wrap.appendChild(el); $("#msgs").appendChild(wrap);
+  } else $("#msgs").appendChild(el);
+  $("#msgs").scrollTop = $("#msgs").scrollHeight;
+  if (save && !who.startsWith("coach")) histories[current].push({who,html});
+}
+
+let failed = 0;
+function ask(text){
+  text = text.trim(); if (!text) return;
+  const c = checkQuestion(text);
+  if (!c.ok){
+    failed++;
+    addMsg("coach", c.tip + (failed>=3 ? "<br><small>Need help? Look at the 🧰 structures, or ask your teacher.</small>" : ""));
+    $("#q").focus();
+    return; // the question stays in the box so the student can fix it
+  }
+  addMsg("me", text);
+  if (failed){ addMsg("coach good", "Well done, you fixed it! 👏"); }
+  else if (c.minor) addMsg("coach", c.minor);
+  failed = 0;
+  $("#q").value = "";
+  const k = current;
+  const typing = document.createElement("div"); typing.className="typing"; typing.innerHTML="<i></i><i></i><i></i>";
+  $("#msgs").appendChild(typing); $("#msgs").scrollTop = $("#msgs").scrollHeight;
+  const intent = detect(text, k);
+  const reply = answer(k, intent);
+  setTimeout(()=>{
+    typing.remove();
+    if (current!==k){ histories[k].push({who:"bot",html:reply}); mark(k,intent); return; }
+    addMsg("bot", reply);
+    mark(k,intent);
+  }, 500 + Math.min(1400, reply.length*4));
+}
+
+/* toolbox */
+let currentTopic = "bio";
+function insertWord(w){
+  const q = $("#q"); const v = q.value;
+  q.value = (v && !v.endsWith(" ") ? v+" " : v) + w.replace(/^to /,"") + " ";
+  q.focus();
+}
+function renderTool(){
+  $("#cats").innerHTML = `<span style="flex:none">The Toolbox</span>` +
+    TOPICS.map(c=>`<button class="cat ${c.id===currentTopic&&toolOpen?"on":""}" data-c="${c.id}">${c.label}</button>`).join("") +
+    `<button class="toggle" id="tgl">${toolOpen?"Hide ▾":"Show ▸"}</button>`;
+  $("#cats").querySelectorAll(".cat").forEach(b=>b.onclick=()=>{currentTopic=b.dataset.c;toolOpen=true;renderTool();});
+  $("#tgl").onclick=()=>{toolOpen=!toolOpen;renderTool();};
+  const tp = TOPICS.find(t=>t.id===currentTopic);
+  $("#tool").classList.toggle("hidden",!toolOpen);
+  const cls={qw:"p-qw",aux:"p-aux",s:"p-s",v:"p-v",x:"p-x","?":"p-x"};
+  $("#tool").innerHTML = `
+    <p class="goal">${tp.goal}</p>
+    <h4>Question words</h4><div class="words">${tp.qw.map(x=>`<span class="w qw">${x}</span>`).join("")}</div>
+    <h4>Auxiliaries</h4><div class="words">${tp.aux.map(x=>`<span class="w aux">${x}</span>`).join("")}</div>
+    <h4>Useful words</h4><div class="words">${tp.words.map(x=>`<span class="w">${x}</span>`).join("")}</div>
+    <h4>Structures</h4>${tp.patterns.map(p=>`<div class="pattern">${p.map(([c,l])=>`<span class="${cls[c]}">${l}</span>`).join("")}</div>`).join("")}
+    <div class="tip">${tp.tip}</div>`;
+  $("#tool").querySelectorAll(".w").forEach(el=>el.onclick=()=>insertWord(el.textContent));
+}
+
+$("#form").onsubmit = e=>{ e.preventDefault(); ask($("#q").value); };
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR){
+  const mic = $("#mic"); mic.hidden = false;
+  const rec = new SR(); rec.lang="en-GB"; rec.interimResults=false;
+  rec.onresult = e=>{ let s=e.results[0][0].transcript.trim(); if(s){ s=s[0].toUpperCase()+s.slice(1); } $("#q").value = s; };
+  rec.onend = ()=>{ mic.classList.remove("rec"); toast("Check your question, add ? and press Send"); };
+  rec.onerror = ()=>{ mic.classList.remove("rec"); toast("Microphone not available"); };
+  mic.onclick = ()=>{ try{ rec.start(); mic.classList.add("rec"); }catch(e){} };
+}
+
+function showTab(v){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showTab(t.dataset.v));
+
+/* notes */
+const notes = store.get("notes",{team:"",names:"",rows:ROWS.map(()=>"")});
+$("#rows").innerHTML = ROWS.map((r,i)=>`<div class="row"><label>${i+1}. ${r}</label>
+  <div class="starters">${STARTERS[i].map(s=>`<button class="st" data-i="${i}">${s}</button>`).join("")}</div>
+  <textarea data-i="${i}" placeholder="Quant: …&#10;Westwood: …&#10;McQueen: …"></textarea></div>`).join("");
+$("#teamName").value = notes.team; $("#names").value = notes.names;
+document.querySelectorAll("#rows textarea").forEach(ta=>{ ta.value = notes.rows[ta.dataset.i]||""; });
+document.querySelectorAll(".st").forEach(b=>b.onclick=()=>{
+  const ta = document.querySelector(`#rows textarea[data-i="${b.dataset.i}"]`);
+  const s = b.textContent.split("…")[0].replace(/\s+$/,"") + " ";
+  const pos = ta.selectionStart ?? ta.value.length;
+  const before = ta.value.slice(0,pos), after = ta.value.slice(pos);
+  const sep = before && !/[\s\n]$/.test(before) ? " " : "";
+  ta.value = before + sep + s + after; ta.focus();
+  const np = (before+sep+s).length; ta.setSelectionRange(np,np); saveNotes();
+});
+function saveNotes(){
+  notes.team=$("#teamName").value; notes.names=$("#names").value;
+  document.querySelectorAll("#rows textarea").forEach(ta=>notes.rows[ta.dataset.i]=ta.value);
+  store.set("notes",notes);
+}
+document.querySelector("#v-notes").addEventListener("input", saveNotes);
+const MSG = {
+  empty:"is empty.",
+  person:"→ write in the <b>3rd person</b>: <i>he / she / his / her</i>, not <i>I / my</i>.",
+  copy:"→ this looks <b>copied</b> from the chatbot. Rephrase with <b>your own words</b>!",
+  short:"→ too short: add details (dates, examples, <i>because…</i>).",
+  punct:"→ write full sentences with a <b>full stop</b>."
+};
+$("#check").onclick = ()=>{
+  saveNotes();
+  let html = "", okAll = true;
+  notes.rows.forEach((txt,i)=>{
+    const iss = checkNote(txt);
+    if (iss.length){ okAll=false; html += `<div class="fb warn"><b>Row ${i+1}</b> ${iss.map(x=>MSG[x]).join("<br>")}</div>`; }
+  });
+  if (!notes.team.trim()){ okAll=false; html = `<div class="fb warn">Write your <b>team name</b>.</div>` + html; }
+  $("#feedback").innerHTML = okAll ? `<div class="fb">✅ Great job! Your notes look good. Copy them for Pearltrees.</div>` : html;
+  $("#feedback").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+function notesText(){
+  saveNotes();
+  let s = `INTERVIEW WITH A FASHION DESIGNER\nTeam: ${notes.team||"-"}\nNames: ${notes.names||"-"}\n\n`;
+  ROWS.forEach((r,i)=>{ s += `${i+1}. ${r}\n${(notes.rows[i]||"-").trim()}\n\n`; });
+  return s.trim();
+}
+$("#copy").onclick = async ()=>{
+  const txt = notesText();
+  try{ await navigator.clipboard.writeText(txt); toast("Copied! Paste it in Pearltrees 📌"); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy"); toast("Copied! Paste it in Pearltrees 📌");}catch(_){toast("Copy failed");} ta.remove(); }
+};
+$("#dl").onclick = ()=>{
+  const blob = new Blob([notesText()],{type:"text/plain"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "fashion-interview-" + (notes.team||"team").replace(/[^a-z0-9]+/gi,"-") + ".txt";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("#clear").onclick = ()=>{
+  if (!confirm("Clear all your notes?")) return;
+  $("#teamName").value=""; $("#names").value="";
+  document.querySelectorAll("#rows textarea").forEach(ta=>ta.value="");
+  saveNotes(); $("#feedback").innerHTML=""; toast("Notes cleared");
+};
+
+/* deep links: ?designer=westwood  ·  ?toolbox=off (no toolbox, harder) */
+const p = params.get("designer");
+const sp = $("#splash");
+if (params.get("splash")==="off") sp.remove(); else $("#start").onclick = ()=>{ sp.classList.add("gone"); setTimeout(()=>sp.remove(),600); };
+renderTool();
+select(DESIGNERS[p] ? p : "quant");
+}
+</script>
+</body>
+</html>
